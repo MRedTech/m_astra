@@ -1820,10 +1820,13 @@
           const result = await res.json();
           document.body.style.cursor = 'default';
           
+          if (result.manual) {
+            throw new Error(result.message || "OCR service is temporarily unavailable. Please enter details manually.");
+          }
+
           if (result.error) {
             throw new Error("AI Message: " + result.message);
           }
-
           // Continue only if Gemini returned a name or an ID number.
           if (result.name || result.idnum) {
             if (result.name) {
@@ -1956,15 +1959,20 @@
             const result = await res.json();
             document.body.style.cursor = 'default';
 
+            if (result.manual) {
+              throw new Error(result.message || "OCR service is temporarily unavailable. Please enter details manually.");
+            }
+
             if (result.error) {
               throw new Error("AI Message: " + result.message);
             }
-
+            
             if (result.name) {
               const rawName   = result.name.toUpperCase().trim();
               const cleanName = filterNonNameWords(rawName);
               document.getElementById('namePassport').value = cleanName;
             }
+            
             if (result.idnum) {
               const icEl = document.getElementById('mykadPassport');
               if (icEl) {
